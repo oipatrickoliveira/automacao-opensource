@@ -1,0 +1,27 @@
+# Dados persistentes e credenciais
+.env
+data/
+*.log
+*.db
+*.db-shm
+*.db-wal
+*.sqlite*
+
+# Segredos do Home Assistant
+config/homeassistant/secrets.yaml
+config/homeassistant/.storage/
+config/homeassistant/home-assistant_v2.db*
+config/homeassistant/home-assistant.log*
+
+# Credenciais MQTT geradas
+config/mosquitto/passwd
+config/mosquitto/data/
+config/mosquitto/log/
+
+# Sistema operacional / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+__pycache__/
+*.pyc

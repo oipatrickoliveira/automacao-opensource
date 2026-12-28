@@ -1,0 +1,146 @@
+name: casa-conectada-opensource
+
+services:
+  # ============================================================================
+  # 1. Home Assistant — Hub central de automação e dashboard
+  #    Suporta 2.500+ integrações (HomeKit, Google Home, Alexa, Tuya, Shelly,
+  #    Hue, SmartThings, LG, Samsung, Chromecast, Spotify, API REST/WS, etc.)
+  # ============================================================================
+  homeassistant:
+    container_name: homeassistant
+    image: ghcr.io/home-assistant/home-assistant:stable
+    restart: unless-stopped
+    privileged: true
+    network_mode: host
+    environment:
+      - TZ=${TZ:-America/Sao_Paulo}
+    volumes:
+      - ${DATA_DIR:-./data}/homeassistant:/config
+      - /etc/localtime:/etc/localtime:ro
+      - /run/dbus:/run/dbus:ro
+    depends_on:
+      - mosquitto
+
+  # ============================================================================
+  # 2. Eclipse Mosquitto — Broker MQTT universal
+  #    Barramento de mensagens para Tasmota, ESPHome, Zigbee2MQTT, Z-Wave JS,
+  #    Node-RED e qualquer dispositivo IoT customizado.
+  # ============================================================================
+  mosquitto:
+    container_name: mosquitto
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    ports:
+      - "${MQTT_PORT:-1883}:1883"
+      - "${MQTT_WS_PORT:-9001}:9001"
+    environment:
+      - TZ=${TZ:-America/Sao_Paulo}
+    volumes:
+      - ./config/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ${DATA_DIR:-./data}/mosquitto/config:/mosquitto/config/auth
+      - ${DATA_DIR:-./data}/mosquitto/data:/mosquitto/data
+      - ${DATA_DIR:-./data}/mosquitto/log:/mosquitto/log
+
+  # ============================================================================
+  # 3. Node-RED — Motor visual de automações e integrações externas
+  #    Conecte webhooks, APIs REST, Telegram, WhatsApp, bancos de dados, etc.
+  # ============================================================================
+  nodered:
+    container_name: nodered
+    image: nodered/node-red:latest
+    restart: unless-stopped
+    ports:
+      - "${NODERED_PORT:-1880}:1880"
+    environment:
+      - TZ=${TZ:-America/Sao_Paulo}
+      - NODE_RED_CREDENTIAL_SECRET=${NODERED_CREDENTIAL_SECRET:-}
+    volumes:
+      - ${DATA_DIR:-./data}/nodered:/data
+    depends_on:
+      - mosquitto
+
+  # ============================================================================
+  # 4. ESPHome — Firmware e gerenciamento para placas ESP8266/ESP32
+  # ============================================================================
+  esphome:
+    container_name: esphome
+    image: ghcr.io/esphome/esphome:stable
+    restart: unless-stopped
+    network_mode: host
+    privileged: true
+    environment:
+      - TZ=${TZ:-America/Sao_Paulo}
+      - USERNAME=
+      - PASSWORD=
+    volumes:
+      - ${DATA_DIR:-./data}/esphome:/config
+      - /etc/localtime:/etc/localtime:ro
+
+  # ============================================================================
+  # 5. Matter Server — Protocolo universal Matter (Apple, Google, Alexa, etc.)
+  #    Ative com: docker compose --profile matter up -d
+  # ============================================================================
+  matter-server:
+    container_name: matter-server
+    image: ghcr.io/home-assistant-libs/python-matter-server:stable
+    restart: unless-stopped
+    profiles:
+      - matter
+    network_mode: host
+    security_opt:
+      - apparmor=unconfined
+    environment:
+      - TZ=${TZ:-America/Sao_Paulo}
+    volumes:
+      - ${DATA_DIR:-./data}/matter-server:/data
+      - /run/dbus:/run/dbus:ro
+    command: --storage-path /data --paa-root-cert-dir /data/credentials
+
+  # ============================================================================
+  # 6. Zigbee2MQTT — Ponte para dispositivos Zigbee (Aqara, Hue, IKEA, Sonoff, Tuya)
+  #    Ative com: docker compose --profile zigbee up -d
+  #    Configure ZIGBEE_ADAPTER no arquivo .env antes de iniciar.
+  # ============================================================================
+  zigbee2mqtt:
+    container_name: zigbee2mqtt
+    image: koenkk/zigbee2mqtt:latest
+    restart: unless-stopped
+    profiles:
+      - zigbee
+    ports:
+      - "${ZIGBEE2MQTT_PORT:-8080}:8080"
+    environment:
+      - TZ=${TZ:-America/Sao_Paulo}
+    volumes:
+      - ${DATA_DIR:-./data}/zigbee2mqtt:/app/data
+      - /run/udev:/run/udev:ro
+    devices:
+      - ${ZIGBEE_ADAPTER:-/dev/ttyUSB0}:/dev/ttyACM0
+    depends_on:
+      - mosquitto
+
+  # ============================================================================
+  # 7. Z-Wave JS UI — Ponte para dispositivos Z-Wave
+  #    Ative com: docker compose --profile zwave up -d
+  #    Configure ZWAVE_ADAPTER no arquivo .env antes de iniciar.
+  # ============================================================================
+  zwave-js-ui:
+    container_name: zwave-js-ui
+    image: zwavejs/zwave-js-ui:latest
+    restart: unless-stopped
+    profiles:
+      - zwave
+    tty: true
+    stop_signal: SIGINT
+    ports:
+      - "${ZWAVE_UI_PORT:-8091}:8091"
+      - "3000:3000"
+    environment:
+      - TZ=${TZ:-America/Sao_Paulo}
+      - SESSION_SECRET=${NODERED_CREDENTIAL_SECRET:-troque_este_segredo}
+    volumes:
+      - ${DATA_DIR:-./data}/zwave:/usr/src/app/store
+    devices:
+      - ${ZWAVE_ADAPTER:-/dev/ttyACM0}:/dev/zwave
+    depends_on:
+      - mosquitto

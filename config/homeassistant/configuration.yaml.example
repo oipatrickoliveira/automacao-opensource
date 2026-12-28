@@ -1,0 +1,53 @@
+# ==============================================================================
+# Configuração base do Home Assistant para Casa Conectada Open Source
+# ==============================================================================
+
+# Carrega integrações padrão (frontend, mobile_app, energy, history, etc.)
+default_config:
+
+# Fuso horário e unidades métricas
+homeassistant:
+  name: Minha Casa
+  unit_system: metric
+  time_zone: America/Sao_Paulo
+  country: BR
+  currency: BRL
+
+# Permite recarregar temas sem reiniciar
+frontend:
+  themes: !include_dir_merge_named themes
+
+# Arquivos separados para manter organização
+automation: !include automations.yaml
+script: !include scripts.yaml
+scene: !include scenes.yaml
+
+# Suporte a API REST e Webhooks locais/externos
+api:
+http:
+  use_x_forwarded_for: true
+  trusted_proxies:
+    - 127.0.0.1
+    - ::1
+    - 172.16.0.0/12
+    - 192.168.0.0/16
+
+# Exposição para Apple HomeKit (descomente se usar iPhone/iPad/HomePod)
+# homekit:
+#   - name: Casa Open Source
+#     filter:
+#       include_domains:
+#         - light
+#         - switch
+#         - cover
+#         - climate
+#         - lock
+#         - fan
+
+# Exemplo de integração com dispositivos via REST/Webhook
+# rest_command:
+#   notificar_webhook:
+#     url: "http://localhost:1880/webhook/evento"
+#     method: POST
+#     content_type: "application/json"
+#     payload: '{"evento": "{{ evento }}", "valor": "{{ valor }}"}'
