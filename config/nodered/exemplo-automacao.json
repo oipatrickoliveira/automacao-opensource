@@ -1,0 +1,79 @@
+[
+  {
+    "id": "casa-tab-exemplo",
+    "type": "tab",
+    "label": "Casa Conectada - Exemplo",
+    "disabled": false,
+    "info": "Fluxo de exemplo para testar eventos MQTT e webhooks."
+  },
+  {
+    "id": "mqtt-in-exemplo",
+    "type": "mqtt in",
+    "z": "casa-tab-exemplo",
+    "name": "Eventos MQTT (casa/#)",
+    "topic": "casa/#",
+    "qos": "0",
+    "datatype": "auto-detect",
+    "broker": "mqtt-broker-local",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 190,
+    "y": 140,
+    "wires": [["debug-exemplo"]]
+  },
+  {
+    "id": "debug-exemplo",
+    "type": "debug",
+    "z": "casa-tab-exemplo",
+    "name": "Log de Eventos",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "true",
+    "targetType": "full",
+    "x": 450,
+    "y": 140,
+    "wires": []
+  },
+  {
+    "id": "http-in-webhook",
+    "type": "http in",
+    "z": "casa-tab-exemplo",
+    "name": "POST /webhook/evento",
+    "url": "/webhook/evento",
+    "method": "post",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 190,
+    "y": 240,
+    "wires": [["http-res-webhook", "debug-exemplo"]]
+  },
+  {
+    "id": "http-res-webhook",
+    "type": "http response",
+    "z": "casa-tab-exemplo",
+    "name": "200 OK",
+    "statusCode": "200",
+    "headers": {},
+    "x": 430,
+    "y": 240,
+    "wires": []
+  },
+  {
+    "id": "mqtt-broker-local",
+    "type": "mqtt-broker",
+    "name": "Mosquitto Local",
+    "broker": "mosquitto",
+    "port": "1883",
+    "clientid": "nodered-casa",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true,
+    "autoUnsubscribe": true
+  }
+]

@@ -1,6 +1,7 @@
 # Dados persistentes e credenciais
 .env
 data/
+backups/
 *.log
 *.db
 *.db-shm
