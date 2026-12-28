@@ -144,3 +144,27 @@ services:
       - ${ZWAVE_ADAPTER:-/dev/ttyACM0}:/dev/zwave
     depends_on:
       - mosquitto
+
+  # ============================================================================
+  # 8. Tailscale — Rede privada segura (ideal para VPS ou acesso remoto)
+  #    Ative com: docker compose --profile tailscale up -d
+  #    Configure TS_AUTHKEY no arquivo .env antes de iniciar.
+  # ============================================================================
+  tailscale:
+    container_name: tailscale
+    image: tailscale/tailscale:stable
+    restart: unless-stopped
+    profiles:
+      - tailscale
+    hostname: ${TS_HOSTNAME:-casa-conectada}
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    environment:
+      - TS_AUTHKEY=${TS_AUTHKEY:-}
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_USERSPACE=false
+    volumes:
+      - ${DATA_DIR:-./data}/tailscale:/var/lib/tailscale
+      - /dev/net/tun:/dev/net/tun
