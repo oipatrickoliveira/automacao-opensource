@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0D3B2E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Orveta Casa" />
+  <title>Orveta Casa — Casa Conectada</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <style>
+    :root {
+      --bg: #FAF8F5;
+      --surface: #FFFFFF;
+      --soft: #E8EEE9;
+      --tab-bg: #F0EDE7;
+      --border: #D8DFD9;
+      --primary: #0D3B2E;
+      --primary-hover: #155641;
+      --accent: #C85A32;
+      --text: #14221D;
+      --muted: #5A6B62;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 20px 18px 80px;
+    }
+
+    .container { max-width: 960px; margin: 0 auto; }
+
+    /* Header Orveta */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo { width: 42px; height: 42px; flex-shrink: 0; }
+    .brand-name {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.8rem;
+      color: var(--primary);
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+    .brand-tag {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--primary);
+      border: 1px solid var(--border);
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .status-pill.connected .status-dot { background: #1B7A56; }
+
+    /* Abas estilo Orveta */
+    .tabs {
+      display: inline-flex;
+      background: var(--tab-bg);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 9px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { background: #DAE8E0; color: var(--primary); }
+    .tab-btn.active { background: var(--primary); color: #FFFFFF; }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    h2 {
+      font-size: 1.35rem;
+      color: var(--primary);
+      margin-bottom: 14px;
+      font-weight: 700;
+    }
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    /* Cenas rápidas */
+    .scenes-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .scene-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      transition: all 0.15s ease;
+      text-align: left;
+    }
+    .scene-btn:hover { border-color: var(--primary); background: var(--soft); }
+    .scene-btn .emoji { font-size: 1.25rem; }
+
+    /* Grid de dispositivos */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .card.on {
+      border-color: var(--primary);
+      box-shadow: 0 2px 10px rgba(13, 59, 46, 0.08);
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+    }
+    .card.on .card-icon { background: var(--primary); color: #FFF; }
+    .card-proto {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: var(--tab-bg);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .card-title { font-weight: 700; font-size: 0.98rem; color: var(--text); }
+    .card-room { font-size: 0.8rem; color: var(--muted); }
+    .card-value {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: auto;
+    }
+
+    .btn {
+      margin-top: auto;
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: none;
+      background: var(--soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn:hover { background: #D6E5DA; }
+    .card.on .btn, .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+    .card.on .btn:hover, .btn-primary:hover { background: var(--primary-hover); }
+
+    .temp-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 4px 8px;
+    }
+    .temp-row button {
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      border: 1px solid var(--border);
+    }
+    .temp-row span { font-weight: 700; color: var(--primary); }
+
+    /* Configurações */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: var(--bg);
+    }
+    .field input:focus { outline: 2px solid var(--accent); border-color: var(--primary); }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .note {
+      font-size: 0.83rem;
+      color: var(--muted);
+      background: var(--tab-bg);
+      padding: 12px 14px;
+      border-radius: 10px;
+      border-left: 3px solid var(--accent);
+      margin-top: 12px;
+    }
+
+    footer {
+      margin-top: 28px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <svg class="brand-logo" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="2" y="2" width="44" height="44" rx="10" fill="#0D3B2E"/>
+          <circle cx="24" cy="25" r="11" fill="none" stroke="#FAF8F5" stroke-width="4"/>
+          <circle cx="36" cy="12" r="3.8" fill="#C85A32"/>
+        </svg>
+        <div>
+          <div class="brand-name">Orveta</div>
+          <div class="brand-tag">casa sem complicação</div>
+        </div>
+      </div>
+      <div class="status-pill" id="statusPill">
+        <span class="status-dot"></span>
+        <span id="statusText">Modo Demonstração</span>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" onclick="switchTab('inicio', this)">Início</button>
+      <button class="tab-btn" onclick="switchTab('cenas', this)">Cenas</button>
+      <button class="tab-btn" onclick="switchTab('config', this)">Configurações</button>
+    </nav>
+
+    <!-- ABA INÍCIO -->
+    <section id="view-inicio" class="view active">
+      <h2>Dispositivos</h2>
+      <div class="scenes-row">
+        <button class="scene-btn" onclick="applyScene('casa')"><span class="emoji">☀️</span> Cheguei em Casa</button>
+        <button class="scene-btn" onclick="applyScene('cinema')"><span class="emoji">🎬</span> Modo Cinema</button>
+        <button class="scene-btn" onclick="applyScene('dormir')"><span class="emoji">🌙</span> Boa Noite</button>
+        <button class="scene-btn" onclick="applyScene('sair')"><span class="emoji">🔒</span> Sair de Casa</button>
+      </div>
+      <div class="grid" id="deviceGrid"></div>
+    </section>
+
+    <!-- ABA CENAS -->
+    <section id="view-cenas" class="view">
+      <h2>Cenas e automações</h2>
+      <p class="subtitle">Um toque para ajustar toda a casa de uma vez.</p>
+      <div class="grid">
+        <div class="card">
+          <div class="card-icon">☀️</div>
+          <div class="card-title">Cheguei em Casa</div>
+          <div class="card-room">Liga luz da sala, TV e ajusta o ar para 22°C.</div>
+          <button class="btn btn-primary" onclick="applyScene('casa')">Ativar cena</button>
+        </div>
+        <div class="card">
+          <div class="card-icon">🎬</div>
+          <div class="card-title">Modo Cinema</div>
+          <div class="card-room">Apaga luz da sala, mantém TV ligada e ar em 21°C.</div>
+          <button class="btn btn-primary" onclick="applyScene('cinema')">Ativar cena</button>
+        </div>
+        <div class="card">
+          <div class="card-icon">🌙</div>
+          <div class="card-title">Boa Noite</div>
+          <div class="card-room">Apaga luzes, tranca a porta e ajusta ar para 23°C.</div>
+          <button class="btn btn-primary" onclick="applyScene('dormir')">Ativar cena</button>
+        </div>
+        <div class="card">
+          <div class="card-icon">🔒</div>
+          <div class="card-title">Sair de Casa</div>
+          <div class="card-room">Desliga tudo e mantém a fechadura trancada.</div>
+          <button class="btn btn-primary" onclick="applyScene('sair')">Ativar cena</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA CONFIGURAÇÕES -->
+    <section id="view-config" class="view">
+      <h2>Conectar ao Home Assistant</h2>
+      <p class="subtitle">Deixe em branco para usar o modo demonstração. Quando seu servidor estiver rodando, preencha abaixo para controlar dispositivos reais.</p>
+      <div class="panel">
+        <div class="field">
+          <label for="haUrl">Endereço do servidor (URL)</label>
+          <input id="haUrl" type="url" placeholder="http://localhost:8123" />
+        </div>
+        <div class="field">
+          <label for="haToken">Token de acesso de longa duração</label>
+          <input id="haToken" type="password" placeholder="Cole seu token do Home Assistant" />
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" onclick="saveConnection()">Salvar e conectar</button>
+          <button class="btn" onclick="resetDemo()">Usar modo demonstração</button>
+        </div>
+        <div class="note">
+          <strong>Como gerar o token:</strong> no Home Assistant, clique no seu nome (canto inferior esquerdo) → aba <em>Segurança</em> → <em>Tokens de acesso de longa duração</em>.
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="card-title" style="margin-bottom:8px;">📲 Instalar no celular (Android e iOS)</div>
+        <p class="subtitle" style="margin-bottom:0;">
+          • <strong>Android (Chrome):</strong> toque nos 3 pontinhos → <em>Adicionar à tela inicial</em>.<br/>
+          • <strong>iPhone (Safari):</strong> toque no ícone de compartilhar → <em>Adicionar à Tela de Início</em>.
+        </p>
+      </div>
+    </section>
+
+    <footer>
+      Orveta Casa • App Web / PWA (Android &amp; iOS) • Open Source
+    </footer>
+  </div>
+
+  <script>
+    const DEMO_DEVICES = [
+      { id: "light.sala", name: "Luz da Sala", room: "Sala", icon: "💡", proto: "Zigbee", type: "toggle", on: true },
+      { id: "light.quarto", name: "Luz do Quarto", room: "Quarto", icon: "🛏️", proto: "Matter", type: "toggle", on: false },
+      { id: "switch.cafeteira", name: "Cafeteira", room: "Cozinha", icon: "☕", proto: "Wi-Fi", type: "toggle", on: false },
+      { id: "media_player.tv", name: "Smart TV", room: "Sala", icon: "📺", proto: "Cast", type: "toggle", on: true },
+      { id: "lock.entrada", name: "Fechadura Principal", room: "Entrada", icon: "🔐", proto: "Z-Wave", type: "lock", on: true },
+      { id: "climate.sala", name: "Ar-Condicionado", room: "Sala", icon: "❄️", proto: "ESPHome", type: "temp", on: true, temp: 22 },
+      { id: "sensor.temp", name: "Temperatura", room: "Varanda", icon: "🌡️", proto: "MQTT", type: "sensor", value: "24°C • 58%" },
+      { id: "sensor.energia", name: "Consumo Atual", room: "Geral", icon: "⚡", proto: "Shelly", type: "sensor", value: "0,64 kW" }
+    ];
+
+    let devices = structuredClone(DEMO_DEVICES);
+    let config = { url: localStorage.getItem("orveta_ha_url") || "", token: localStorage.getItem("orveta_ha_token") || "" };
+    let liveMode = false;
+
+    function switchTab(id, btn) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("view-" + id).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function setStatus(connected, text) {
+      const pill = document.getElementById("statusPill");
+      pill.classList.toggle("connected", connected);
+      document.getElementById("statusText").textContent = text;
+    }
+
+    async function toggleDevice(id) {
+      const d = devices.find(x => x.id === id);
+      if (!d) return;
+      d.on = !d.on;
+      if (liveMode) {
+        const domain = id.split(".")[0];
+        const service = d.type === "lock" ? (d.on ? "lock" : "unlock") : (d.on ? "turn_on" : "turn_off");
+        try {
+          await fetch(`${config.url}/api/services/${domain}/${service}`, {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${config.token}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ entity_id: id })
+          });
+        } catch (err) {
+          console.error("Erro ao enviar comando:", err);
+        }
+      }
+      render();
+    }
+
+    function changeTemp(id, delta) {
+      const d = devices.find(x => x.id === id);
+      if (!d) return;
+      d.temp = Math.min(30, Math.max(16, (d.temp || 22) + delta));
+      d.on = true;
+      render();
+    }
+
+    function applyScene(scene) {
+      const byId = Object.fromEntries(devices.map(d => [d.id, d]));
+      if (scene === "casa") {
+        if (byId["light.sala"]) byId["light.sala"].on = true;
+        if (byId["media_player.tv"]) byId["media_player.tv"].on = true;
+        if (byId["climate.sala"]) { byId["climate.sala"].on = true; byId["climate.sala"].temp = 22; }
+      } else if (scene === "cinema") {
+        if (byId["light.sala"]) byId["light.sala"].on = false;
+        if (byId["media_player.tv"]) byId["media_player.tv"].on = true;
+        if (byId["climate.sala"]) { byId["climate.sala"].on = true; byId["climate.sala"].temp = 21; }
+      } else if (scene === "dormir") {
+        if (byId["light.sala"]) byId["light.sala"].on = false;
+        if (byId["light.quarto"]) byId["light.quarto"].on = false;
+        if (byId["switch.cafeteira"]) byId["switch.cafeteira"].on = false;
+        if (byId["media_player.tv"]) byId["media_player.tv"].on = false;
+        if (byId["lock.entrada"]) byId["lock.entrada"].on = true;
+        if (byId["climate.sala"]) byId["climate.sala"].temp = 23;
+      } else if (scene === "sair") {
+        devices.forEach(d => {
+          if (d.type === "lock") d.on = true;
+          else if (d.type !== "sensor") d.on = false;
+        });
+      }
+      render();
+    }
+
+    async function saveConnection() {
+      const url = document.getElementById("haUrl").value.trim().replace(/\/+$/, "");
+      const token = document.getElementById("haToken").value.trim();
+      if (!url || !token) {
+        resetDemo();
+        return;
+      }
+      try {
+        const res = await fetch(`${url}/api/states`, {
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+        if (!res.ok) throw new Error("Falha na autenticação");
+        const states = await res.json();
+        config = { url, token };
+        localStorage.setItem("orveta_ha_url", url);
+        localStorage.setItem("orveta_ha_token", token);
+        liveMode = true;
+        const mapped = states
+          .filter(s => /^(light|switch|lock|climate|media_player)\./.test(s.entity_id))
+          .slice(0, 16)
+          .map(s => {
+            const domain = s.entity_id.split(".")[0];
+            return {
+              id: s.entity_id,
+              name: s.attributes.friendly_name || s.entity_id,
+              room: domain,
+              icon: domain === "light" ? "💡" : domain === "lock" ? "🔐" : domain === "climate" ? "❄️" : domain === "media_player" ? "📺" : "🔌",
+              proto: "HA",
+              type: domain === "lock" ? "lock" : "toggle",
+              on: s.state === "on" || s.state === "locked"
+            };
+          });
+        devices = mapped.length ? mapped : structuredClone(DEMO_DEVICES);
+        setStatus(true, "Conectado ao Home Assistant");
+        render();
+      } catch (e) {
+        setStatus(false, "Erro ao conectar (modo demo)");
+        alert("Não foi possível conectar ao servidor. Verifique a URL e o token.");
+      }
+    }
+
+    function resetDemo() {
+      localStorage.removeItem("orveta_ha_url");
+      localStorage.removeItem("orveta_ha_token");
+      config = { url: "", token: "" };
+      liveMode = false;
+      devices = structuredClone(DEMO_DEVICES);
+      document.getElementById("haUrl").value = "";
+      document.getElementById("haToken").value = "";
+      setStatus(false, "Modo Demonstração");
+      render();
+    }
+
+    function render() {
+      const grid = document.getElementById("deviceGrid");
+      grid.innerHTML = "";
+      devices.forEach(d => {
+        const card = document.createElement("div");
+        card.className = "card" + (d.on && d.type !== "sensor" ? " on" : "");
+        let control = "";
+        if (d.type === "toggle") {
+          control = `<button class="btn" onclick="toggleDevice('${d.id}')">${d.on ? "Ligado" : "Desligado"}</button>`;
+        } else if (d.type === "lock") {
+          control = `<button class="btn" onclick="toggleDevice('${d.id}')">${d.on ? "Trancada" : "Destrancada"}</button>`;
+        } else if (d.type === "temp") {
+          control = `
+            <div class="temp-row">
+              <button onclick="changeTemp('${d.id}', -1)">−</button>
+              <span>${d.temp}°C</span>
+              <button onclick="changeTemp('${d.id}', 1)">+</button>
+            </div>
+            <button class="btn" onclick="toggleDevice('${d.id}')">${d.on ? "Ligado" : "Desligado"}</button>
+          `;
+        } else {
+          control = `<div class="card-value">${d.value}</div>`;
+        }
+        card.innerHTML = `
+          <div class="card-head">
+            <div class="card-icon">${d.icon}</div>
+            <span class="card-proto">${d.proto}</span>
+          </div>
+          <div>
+            <div class="card-title">${d.name}</div>
+            <div class="card-room">${d.room}</div>
+          </div>
+          ${control}
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    document.getElementById("haUrl").value = config.url;
+    document.getElementById("haToken").value = config.token;
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+    render();
+  </script>
+</body>
+</html>
